@@ -1,0 +1,33 @@
+# Joins the parts attached to a draft release into one ZIP, checks it and publishes the release.
+# Needed only when the whole ZIP cannot be attached at once; otherwise attach it to the release and publish that.
+name: Versiya chiqarish
+on:
+  workflow_dispatch:
+    inputs:
+      versiya:
+        description: Versiya raqami, masalan 1.6.1
+        required: true
+      sha256:
+        description: Butun ZIP faylning SHA-256 izi
+        required: true
+permissions:
+  contents: write
+jobs:
+  chiqar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSIYA: ${{ inputs.versiya }}
+      IZ: ${{ inputs.sha256 }}
+    steps:
+      - name: Birlashtirish va tekshirish
+        run: |
+          gh release download "v$VERSIYA" --pattern "NotchPro-$VERSIYA.zip.*" --dir qism
+          cat qism/NotchPro-"$VERSIYA".zip.* > "NotchPro-$VERSIYA.zip"
+          echo "$IZ  NotchPro-$VERSIYA.zip" | sha256sum --check
+      - name: Chiqarish
+        run: |
+          gh release upload "v$VERSIYA" "NotchPro-$VERSIYA.zip"
+          for f in qism/*; do gh release delete-asset "v$VERSIYA" "$(basename "$f")" --yes; done
+          gh release edit "v$VERSIYA" --draft=false --latest

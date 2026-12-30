@@ -8,6 +8,8 @@ Windows uchun bepul ilova: ekran tepasida jonli notch, pastda shishadek panel. R
 
 ![Pastki panel](rasmlar/panel.png)
 
+![Notcha: gaplashadi, raqs tushadi, somsa yeydi, uxlaydi, sovqotadi, soyabon ochadi, quvonadi](rasmlar/notcha.png)
+
 ## Qanday o'rnatiladi
 
 1. Yuqoridagi havoladan `NotchPro` nomli ZIP faylni yuklab oling.
@@ -22,6 +24,7 @@ Dasturda hali raqamli imzo yo'q. Shuning uchun birinchi ochilishda antivirus fay
 
 - **Notch:** soat, qo'shiq va uning muqovasi, ob-havo, namoz vaqti, dollar kursi, vazifalar, taymer, nusxalar tarixi.
 - **Pastki panel:** Windows paneli o'rnida chiqadi, chapga va o'ngga suriladi, belgi ustida oynaning jonli rasmini ko'rsatadi. Dastur yopilsa, Windows paneli qaytadi.
+- **Notcha:** ekranda yashaydigan kichkina odamcha. O'zi yuradi, gapiradi, uxlaydi, sovqotadi, xafa bo'ladi. Sichqoncha bilan ko'taring, boshini silang, o'ng tugmada somsa va choy bering. Kerak bo'lmasa, bir bosishda yashiriladi.
 - **Tezkor qidiruv:** ilova ochadi, hisoblaydi, «100 usd» ni so'mga o'giradi, eslatma qo'yadi.
 - **Lotin ⇄ Kirill:** istalgan dasturda belgilangan matnni o'giradi.
 - **Ekrandan matn olish:** rasm yoki videodagi yozuvni nusxalaydi. O'zbek kirillidagi ў, қ, ғ, ҳ harflarini у, к, г, х deb o'qishi mumkin.

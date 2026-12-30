@@ -1,14 +1,17 @@
-# Joins the parts attached to a draft release into one ZIP, checks it and publishes the release.
-# Needed only when the whole ZIP cannot be attached at once; otherwise attach it to the release and publish that.
+# Publishes a new version: takes the previous NotchPro.exe, applies the small file with the differences
+# (tools/farq.js makes it), checks the result, packs it and publishes the draft release.
 name: Versiya chiqarish
 on:
   workflow_dispatch:
     inputs:
       versiya:
-        description: Versiya raqami, masalan 1.6.1
+        description: Yangi versiya, masalan 1.7.0
+        required: true
+      asos:
+        description: Farq qaysi versiyadan olingan, masalan 1.6.2
         required: true
       sha256:
-        description: Butun ZIP faylning SHA-256 izi
+        description: Yangi NotchPro.exe faylining SHA-256 izi
         required: true
 permissions:
   contents: write
@@ -19,15 +22,40 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       VERSIYA: ${{ inputs.versiya }}
+      ASOS: ${{ inputs.asos }}
       IZ: ${{ inputs.sha256 }}
     steps:
-      - name: Birlashtirish va tekshirish
+      - name: Oldingi versiyani olish
         run: |
-          gh release download "v$VERSIYA" --pattern "NotchPro-$VERSIYA.zip.*" --dir qism
-          cat qism/NotchPro-"$VERSIYA".zip.* > "NotchPro-$VERSIYA.zip"
-          echo "$IZ  NotchPro-$VERSIYA.zip" | sha256sum --check
+          # A previous version that was never published lies in the draft itself, in parts.
+          if gh release download "v$VERSIYA" --pattern "NotchPro-$ASOS.zip.*" --dir qism; then
+            cat qism/NotchPro-"$ASOS".zip.* > asos.zip
+          else
+            gh release download "v$ASOS" --pattern "NotchPro-$ASOS.zip" --output asos.zip
+          fi
+          unzip -q asos.zip -d eski
+      - name: Yangi faylni tiklash va tekshirish
+        run: |
+          gh release download "v$VERSIYA" --pattern "farq-$ASOS-$VERSIYA.gz" --output farq.gz
+          python3 - <<'END'
+          import gzip, json
+          old = open('eski/NotchPro.exe', 'rb').read()
+          raw = gzip.open('farq.gz').read()
+          at = 4 + int.from_bytes(raw[:4], 'little')
+          with open('NotchPro.exe', 'wb') as new:
+              for op in json.loads(raw[4:at]):
+                  if len(op) == 2:
+                      new.write(old[op[0]:op[0] + op[1]])
+                  else:
+                      new.write(raw[at:at + op[0]])
+                      at += op[0]
+          END
+          echo "$IZ  NotchPro.exe" | sha256sum --check
+          zip -q -9 "NotchPro-$VERSIYA.zip" NotchPro.exe
       - name: Chiqarish
         run: |
           gh release upload "v$VERSIYA" "NotchPro-$VERSIYA.zip"
-          for f in qism/*; do gh release delete-asset "v$VERSIYA" "$(basename "$f")" --yes; done
+          gh release view "v$VERSIYA" --json assets --jq '.assets[].name' | grep -Fxv "NotchPro-$VERSIYA.zip" | while read -r ortiqcha; do
+            gh release delete-asset "v$VERSIYA" "$ortiqcha" --yes
+          done
           gh release edit "v$VERSIYA" --draft=false --latest
